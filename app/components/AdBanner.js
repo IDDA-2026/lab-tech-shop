@@ -9,6 +9,8 @@
 // It renders TWO banners so the page feels genuinely cluttered:
 //   1. a scrolling marquee strip across the top of the content
 //   2. a floating, blinking ad card pinned to the bottom-right corner
+"use client";
+import { useState, useEffect } from "react";
 
 const MARQUEE_ADS = [
   "🔥 MEGA DEAL: buy 1 cable, get 0 free!",
@@ -19,6 +21,28 @@ const MARQUEE_ADS = [
 ];
 
 export default function AdBanner() {
+  const [isPremium, setIsPremium] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    function checkPremium() {
+      const premium = localStorage.getItem("premium");
+      setIsPremium(premium === "true");
+    }
+
+    checkPremium();
+    setMounted(true);
+
+    window.addEventListener("premium-changed", checkPremium);
+
+    return () => {
+      window.removeEventListener("premium-changed", checkPremium);
+    };
+  }, []);
+
+  if (!mounted || isPremium) {
+    return null;
+  }
   return (
     <>
       {/* 1) Top marquee strip */}

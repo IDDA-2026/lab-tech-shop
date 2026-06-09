@@ -1,38 +1,109 @@
-# Notes: my design log
+# Live URL
 
-**Live URL (Vercel):** _paste your deployed link here_
+https://lab-tech-shop-gold.vercel.app/
 
-> Fill in each section as you build. Keep it short and honest. We grade the
-> reasoning, not the word count. Delete these quote lines as you go.
+# Design Notes
 
-## 1. Route and storage choice
+## Route
 
-- What route did you create for the payment page, and why that name/location?
-- Where did you store the "this user is premium" flag (`localStorage`,
-  `sessionStorage`, a cookie, something else)?
-- Why that one? What would have broken or felt wrong with the alternatives?
+I created a new route at:
 
-## 2. Server vs Client Components
+```text
+/premium
+```
 
-- List the components/files you touched. For each, mark it **Server** or
-  **Client**.
-- Which ones were *forced* to be Client Components, and what forced them?
-  (state, event handlers, browser-only APIs like `localStorage`...)
-- What did you gain by keeping the rest on the server?
+using:
 
-## 3. The first-render problem
+```text
+app/premium/page.js
+```
 
-- Did you hit a hydration mismatch or a "localStorage is not defined" error?
-  Describe what happened.
-- How did you fix it? (e.g. render a known state first, then read storage after
-  the component mounts.)
-- How do you know it's actually fixed? (what you checked in the console/UI)
+This route contains a mock payment form where users can upgrade to Premium and remove advertisements.
 
-## 4. How the pieces connect
+---
 
-- Walk through one full flow in 2-3 sentences: user submits the form, then what
-  happens, ending with the ads disappearing and staying gone after a refresh.
+## Browser Storage Choice
 
-## 5. If I had another hour
+I used:
 
-- One thing you'd change, add, or clean up, and why.
+```text
+localStorage
+```
+
+to persist the premium status.
+
+Reason:
+
+* localStorage survives page refreshes.
+* localStorage survives browser restarts.
+* The premium flag remains available even when the user closes and reopens the site.
+
+When the payment is completed, the application stores:
+
+```javascript
+localStorage.setItem("premium", "true");
+```
+
+---
+
+## Server Components vs Client Components
+
+### Client Components
+
+#### app/premium/page.js
+
+This component is a Client Component because it uses:
+
+* useState
+* useEffect
+* localStorage
+
+#### app/components/AdBanner.js
+
+This component is also a Client Component because it reads the premium flag from localStorage and conditionally renders advertisements.
+
+### Server Components
+
+All other pages and components that do not require browser APIs, state management, or interactivity can remain Server Components.
+
+### Advantages
+
+Server Components:
+
+* Reduced client-side JavaScript.
+* Faster initial page load.
+* Better performance.
+
+Client Components:
+
+* Access to browser APIs.
+* Interactive UI.
+* State management with React hooks.
+
+---
+
+## First Render / Hydration Problem
+
+The server cannot access localStorage because localStorage only exists in the browser.
+
+To avoid hydration mismatch issues, AdBanner initially renders nothing until the component has mounted.
+
+After mounting:
+
+1. The component reads the premium value from localStorage.
+2. The premium state is updated.
+3. Ads are shown or hidden accordingly.
+
+This ensures the server-rendered output and client-rendered output stay consistent and prevents hydration warnings.
+
+---
+
+## Future Improvements
+
+If I had another hour, I would add:
+
+* Form validation.
+* A "Restore Ads" button that clears the premium flag.
+* Multiple premium plans (Monthly / Lifetime).
+* A Premium badge in the navigation bar.
+* Active navigation link highlighting using usePathname().
