@@ -1,11 +1,11 @@
-// The ads. On purpose, this is a plain Server Component with NO interactivity
-// and NO knowledge of whether the user has paid. It always renders.
-//
-// Making these obey a "the user went premium" flag is YOUR job (see README.md).
-// You'll need the browser's localStorage to remember the purchase, and
-// localStorage only exists in the browser... so think about where this code
-// is allowed to run.
-//
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  PREMIUM_CHANGE_EVENT,
+  PREMIUM_STORAGE_KEY,
+} from "../lib/premium";
+
 // It renders TWO banners so the page feels genuinely cluttered:
 //   1. a scrolling marquee strip across the top of the content
 //   2. a floating, blinking ad card pinned to the bottom-right corner
@@ -19,6 +19,37 @@ const MARQUEE_ADS = [
 ];
 
 export default function AdBanner() {
+  const [isPremium, setIsPremium] = useState(false);
+
+  useEffect(() => {
+    function readPremiumStatus() {
+      try {
+        setIsPremium(localStorage.getItem(PREMIUM_STORAGE_KEY) === "true");
+      } catch {
+        setIsPremium(false);
+      }
+    }
+
+    function handleStorage(event) {
+      if (event.key === PREMIUM_STORAGE_KEY || event.key === null) {
+        readPremiumStatus();
+      }
+    }
+
+    readPremiumStatus();
+    window.addEventListener(PREMIUM_CHANGE_EVENT, readPremiumStatus);
+    window.addEventListener("storage", handleStorage);
+
+    return () => {
+      window.removeEventListener(PREMIUM_CHANGE_EVENT, readPremiumStatus);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, []);
+
+  if (isPremium) {
+    return null;
+  }
+
   return (
     <>
       {/* 1) Top marquee strip */}
