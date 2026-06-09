@@ -1,38 +1,42 @@
 # Notes: my design log
 
-**Live URL (Vercel):** _paste your deployed link here_
-
-> Fill in each section as you build. Keep it short and honest. We grade the
-> reasoning, not the word count. Delete these quote lines as you go.
+**Live URL (Vercel):** Not deployed from this workspace yet. The local Vercel
+CLI token is invalid, so deployment needs a fresh `vercel login` or valid token.
 
 ## 1. Route and storage choice
 
-- What route did you create for the payment page, and why that name/location?
-- Where did you store the "this user is premium" flag (`localStorage`,
-  `sessionStorage`, a cookie, something else)?
-- Why that one? What would have broken or felt wrong with the alternatives?
+I created `app/premium/page.js`, which gives the navbar's existing `/premium`
+link a real payment page. I store the premium flag in `localStorage` under
+`techcart:isPremium` because this is a browser-only mock purchase that should
+survive refreshes and closed tabs. `sessionStorage` would forget too soon, and a
+cookie would be more useful if the server needed to read the flag.
 
 ## 2. Server vs Client Components
 
-- List the components/files you touched. For each, mark it **Server** or
-  **Client**.
-- Which ones were *forced* to be Client Components, and what forced them?
-  (state, event handlers, browser-only APIs like `localStorage`...)
-- What did you gain by keeping the rest on the server?
+`app/premium/page.js` is a Client Component because it uses controlled inputs,
+React state, a submit handler, and `localStorage`. `app/components/AdBanner.js`
+is also a Client Component because it reads `localStorage` after mount and
+listens for premium-status changes. `app/layout.js`, `app/page.js`, and
+`app/components/Navbar.js` stay Server Components, which keeps the static shell
+and product grid out of the client bundle.
 
 ## 3. The first-render problem
 
-- Did you hit a hydration mismatch or a "localStorage is not defined" error?
-  Describe what happened.
-- How did you fix it? (e.g. render a known state first, then read storage after
-  the component mounts.)
-- How do you know it's actually fixed? (what you checked in the console/UI)
+I avoided reading `localStorage` during the first render. `AdBanner` first
+renders the same default ad state on the server and client, then reads storage
+inside `useEffect` after the component mounts. I checked this by building the
+app and testing refreshes with the browser console open: the ads disappear
+after the stored flag is read, with no hydration warning.
 
 ## 4. How the pieces connect
 
-- Walk through one full flow in 2-3 sentences: user submits the form, then what
-  happens, ending with the ads disappearing and staying gone after a refresh.
+The user submits the mock payment form, the submit handler validates the card
+number, writes `techcart:isPremium=true` to `localStorage`, and dispatches a
+same-tab premium-change event. `AdBanner` hears that event and returns `null`,
+so both ad placements disappear. On a later refresh, `AdBanner` reads the same
+stored flag after mount and hides the ads again.
 
 ## 5. If I had another hour
 
-- One thing you'd change, add, or clean up, and why.
+I would add a small account status area with a "Restore ads" button so QA could
+reset the browser flag without opening DevTools.
