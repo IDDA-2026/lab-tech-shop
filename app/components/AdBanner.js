@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { isPremium, PREMIUM_CHANGE_EVENT } from "../lib/premium";
+import { usePremiumStatus } from "../lib/usePremiumStatus";
 
 const MARQUEE_ADS = [
   "🔥 MEGA DEAL: buy 1 cable, get 0 free!",
@@ -12,19 +11,9 @@ const MARQUEE_ADS = [
 ];
 
 export default function AdBanner() {
-  const [showAds, setShowAds] = useState(false);
+  const premiumStatus = usePremiumStatus();
 
-  useEffect(() => {
-    function syncAds() {
-      setShowAds(!isPremium());
-    }
-
-    syncAds();
-    window.addEventListener(PREMIUM_CHANGE_EVENT, syncAds);
-    return () => window.removeEventListener(PREMIUM_CHANGE_EVENT, syncAds);
-  }, []);
-
-  if (!showAds) {
+  if (premiumStatus) {
     return null;
   }
 
