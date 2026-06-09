@@ -1,12 +1,11 @@
-// The ads. On purpose, this is a plain Server Component with NO interactivity
-// and NO knowledge of whether the user has paid. It always renders.
+'use client';
+
+import { usePremium } from '@/app/hooks/usePremium';
+
+// The ads component. Now a Client Component so it can read localStorage
+// and conditionally render ads based on premium status.
 //
-// Making these obey a "the user went premium" flag is YOUR job (see README.md).
-// You'll need the browser's localStorage to remember the purchase, and
-// localStorage only exists in the browser... so think about where this code
-// is allowed to run.
-//
-// It renders TWO banners so the page feels genuinely cluttered:
+// It renders TWO banners (when not premium):
 //   1. a scrolling marquee strip across the top of the content
 //   2. a floating, blinking ad card pinned to the bottom-right corner
 
@@ -19,6 +18,18 @@ const MARQUEE_ADS = [
 ];
 
 export default function AdBanner() {
+  const { isPremium, isLoaded } = usePremium();
+
+  // Before hydration completes, render nothing to avoid hydration mismatch
+  if (!isLoaded) {
+    return <div className="h-0" />;
+  }
+
+  // If premium, don't render any ads
+  if (isPremium) {
+    return null;
+  }
+
   return (
     <>
       {/* 1) Top marquee strip */}
