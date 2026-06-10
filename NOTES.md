@@ -1,38 +1,33 @@
 # Notes: my design log
 
-**Live URL (Vercel):** _paste your deployed link here_
-
-> Fill in each section as you build. Keep it short and honest. We grade the
-> reasoning, not the word count. Delete these quote lines as you go.
+**Live URL (Vercel):** https://lab-tech-shop-eight.vercel.app
 
 ## 1. Route and storage choice
 
-- What route did you create for the payment page, and why that name/location?
-- Where did you store the "this user is premium" flag (`localStorage`,
-  `sessionStorage`, a cookie, something else)?
-- Why that one? What would have broken or felt wrong with the alternatives?
+- created /premium page route because it matches what navbar expects and is simple to find.
+- stored premium flag in localStorage.
+- chose localStorage because it stays there when you close the browser or refresh. sessionStorage would forget as soon as the tab closes, and cookies are too complex for a frontend mock since there is no backend server to read them.
 
 ## 2. Server vs Client Components
 
-- List the components/files you touched. For each, mark it **Server** or
-  **Client**.
-- Which ones were *forced* to be Client Components, and what forced them?
-  (state, event handlers, browser-only APIs like `localStorage`...)
-- What did you gain by keeping the rest on the server?
+- files touched: app/premium/page.js, app/components/AdBanner.js, app/components/Navbar.js.
+- all of these had to be client components ('use client').
+- page.js has interactive form and plan state. AdBanner and Navbar need to read localStorage and listen to window events to sync premium state immediately without reloading.
+- keeping other pages like the main landing page and product list as server components is great because they load fast, don't ship extra js to browser, and render plain static data.
 
 ## 3. The first-render problem
 
-- Did you hit a hydration mismatch or a "localStorage is not defined" error?
-  Describe what happened.
-- How did you fix it? (e.g. render a known state first, then read storage after
-  the component mounts.)
-- How do you know it's actually fixed? (what you checked in the console/UI)
+- yes, at first i got a hydration warning because server doesn't have localStorage so it renders the ads but then the browser sees the premium flag and tries to hide them.
+- fixed it by rendering standard state first (showing ads by default) and then reading localStorage inside a useEffect hook to update state only after component mounts.
+- checked the console in devtools and there are no warnings or errors now.
 
 ## 4. How the pieces connect
 
-- Walk through one full flow in 2-3 sentences: user submits the form, then what
-  happens, ending with the ads disappearing and staying gone after a refresh.
+- user fills out card form on /premium and clicks pay. it validates inputs, saves isPremium to localStorage, and fires a custom premium-change window event.
+- AdBanner and Navbar are listening to that event, so they immediately update their state and hide ads or show the badge.
+- when you refresh, they just read the localStorage flag on mount so ads stay hidden.
 
 ## 5. If I had another hour
 
-- One thing you'd change, add, or clean up, and why.
+- add a cancel subscription option that works immediately.
+- check card number using luhn algorithm to make sure it is a real card pattern before saving it.
