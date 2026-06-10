@@ -1,14 +1,6 @@
-// The ads. On purpose, this is a plain Server Component with NO interactivity
-// and NO knowledge of whether the user has paid. It always renders.
-//
-// Making these obey a "the user went premium" flag is YOUR job (see README.md).
-// You'll need the browser's localStorage to remember the purchase, and
-// localStorage only exists in the browser... so think about where this code
-// is allowed to run.
-//
-// It renders TWO banners so the page feels genuinely cluttered:
-//   1. a scrolling marquee strip across the top of the content
-//   2. a floating, blinking ad card pinned to the bottom-right corner
+'use client';
+
+import { useState, useEffect } from 'react';
 
 const MARQUEE_ADS = [
   "🔥 MEGA DEAL: buy 1 cable, get 0 free!",
@@ -19,6 +11,34 @@ const MARQUEE_ADS = [
 ];
 
 export default function AdBanner() {
+  const [isMounted, setIsMounted] = useState(false);
+  const [isPremium, setIsPremium] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+    const premiumFlag = localStorage.getItem('isPremium') === 'true';
+    setIsPremium(premiumFlag);
+  }, []);
+
+  useEffect(() => {
+    const checkPremium = () => {
+      setIsPremium(localStorage.getItem('isPremium') === 'true');
+    };
+    window.addEventListener('premium-change', checkPremium);
+    window.addEventListener('storage', checkPremium);
+    return () => {
+      window.removeEventListener('premium-change', checkPremium);
+      window.removeEventListener('storage', checkPremium);
+    };
+  }, []);
+
+  // During SSR and the very first client render, render the ads
+  // to match what the server outputs and avoid hydration mismatch.
+  // After mount, if the user is premium, this will evaluate to true and hide the ads.
+  if (isMounted && isPremium) {
+    return null;
+  }
+
   return (
     <>
       {/* 1) Top marquee strip */}
