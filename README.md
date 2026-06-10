@@ -2,6 +2,10 @@
 
 <img src="./public/main.png" width=600 />
 
+##
+Vercel link -- https://lab-tech-shop-ivory.vercel.app  --
+
+
 ## Introduction
 
 This time you are not fixing someone else's mess. You are _monetizing_ one.
