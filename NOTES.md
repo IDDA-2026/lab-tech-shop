@@ -2,6 +2,8 @@
 
 **Live URL (Vercel):** _paste your deployed link here_
 
+*Live URL:* lab-tech-shop-iota.vercel.app
+
 > Fill in each section as you build. Keep it short and honest. We grade the
 > reasoning, not the word count. Delete these quote lines as you go.
 
