@@ -1,3 +1,7 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+
 // The ads. On purpose, this is a plain Server Component with NO interactivity
 // and NO knowledge of whether the user has paid. It always renders.
 //
@@ -19,6 +23,28 @@ const MARQUEE_ADS = [
 ];
 
 export default function AdBanner() {
+  const [isPremium, setIsPremium] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    const checkPremium = () => {
+      setIsPremium(localStorage.getItem('premium') === 'true');
+    };
+    checkPremium();
+    window.addEventListener('storage', checkPremium);
+    window.addEventListener('premium-updated', checkPremium);
+    
+    return () => {
+      window.removeEventListener('storage', checkPremium);
+      window.removeEventListener('premium-updated', checkPremium);
+    };
+  }, []);
+
+  if (mounted && isPremium) {
+    return null;
+  }
+
   return (
     <>
       {/* 1) Top marquee strip */}
