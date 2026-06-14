@@ -1,3 +1,22 @@
+Live URL: PLACEHOLDER - deploy to Vercel and paste URL here
+
+Design notes
+
+- Route & storage: I added a client route at `/premium` (`app/premium/page.js`). I used `localStorage` to persist the "premium" flag because it survives refreshes and browser restarts (unlike `sessionStorage`).
+- Components (Server vs Client):
+  - `app/components/AdBanner.js` remains a Server Component that only renders the ad markup.
+  - `app/components/AdClient.js` is a Client Component (`'use client'`) that reads `localStorage` and decides whether to render `AdBanner`.
+  - `app/premium/page.js` is a Client Component because it contains a controlled payment form and writes to `localStorage`.
+  - `app/layout.js` is a Server Component that embeds the client `AdClient`.
+- First-render problem: `AdClient` avoids hydration mismatches by rendering nothing until it reads `localStorage` on mount (`isPremium === null` initial state). This ensures the server render and the client initial render don't disagree about ad visibility.
+- How the UI updates in-tab: `app/premium/page.js` dispatches a `premiumChanged` event after setting `localStorage`. `AdClient` listens for that event to update immediately without needing a full reload.
+- One thing I'd add with more time: add a small "Restore ads" control and a visible "Premium ✓" badge in the navbar; also add minimal client-side form validation and nicer UX for the mock payment flow.
+
+Steps to deploy (manual)
+
+1. Create a GitHub repo and push this project.
+2. Go to https://vercel.com and import the repo (sign in with GitHub). Vercel will detect Next.js and auto-configure the build.
+3. Deploy. After the build completes, paste the live URL above.
 # Notes: my design log
 
 **Live URL (Vercel):** _paste your deployed link here_
